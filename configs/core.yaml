@@ -1,0 +1,17 @@
+# Settings for the core study. Scripts read these instead of hard-coding them.
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  docs_dir: docs
+
+data:
+  dept_id: FOODS_3
+  stores: [CA_1, CA_2, CA_3]
+  first_date: "2011-01-29"   # d_1
+  last_date: "2016-05-22"    # d_1941
+
+splits:
+  train_end: "2015-12-06"       # d_1773
+  validation_end: "2016-02-28"  # d_1857
+  test_end: "2016-05-22"        # d_1941

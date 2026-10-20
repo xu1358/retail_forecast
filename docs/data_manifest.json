@@ -1,64 +1,27 @@
 {
-  "created_utc": "2026-10-20T01:29:32+00:00",
+  "created_utc": "2026-10-20T22:35:36+00:00",
   "retrieved_on": "2026-10-19",
   "source_url": "https://www.kaggle.com/competitions/m5-forecasting-accuracy/data",
-  "software": {
-    "python": "3.12.4",
-    "pandas": "3.0.6",
-    "os": "Windows-11-10.0.26200-SP0"
-  },
+  "python": "3.12.4",
+  "pandas": "3.0.6",
   "files": {
     "sales_train_evaluation.csv": {
       "size_bytes": 121736518,
       "sha256": "4b4a47c44c38380d2a9168216fea8c9ff2f31b1ddb772f8a0995952a038b8aa0",
-      "data_rows": 30490,
-      "n_columns": 1947,
-      "columns": [
-        "id",
-        "item_id",
-        "dept_id",
-        "cat_id",
-        "store_id",
-        "state_id",
-        "d_1 ... d_1941 (1941 day columns)"
-      ]
+      "rows": 30490
     },
     "calendar.csv": {
       "size_bytes": 103469,
       "sha256": "d12b5914ef03e66649adf5dd9e996e6602251c22b7a6af8f1f7e3aa12f8860f5",
-      "data_rows": 1969,
-      "n_columns": 14,
-      "columns": [
-        "date",
-        "wm_yr_wk",
-        "weekday",
-        "wday",
-        "month",
-        "year",
-        "d",
-        "event_name_1",
-        "event_type_1",
-        "event_name_2",
-        "event_type_2",
-        "snap_CA",
-        "snap_TX",
-        "snap_WI"
-      ]
+      "rows": 1969
     },
     "sell_prices.csv": {
       "size_bytes": 203395785,
       "sha256": "9da3ad1f8b8ccacdbdc70612191dd375ec24a4ac6625c24b75b3bc60b0bed2ef",
-      "data_rows": 6841121,
-      "n_columns": 4,
-      "columns": [
-        "store_id",
-        "item_id",
-        "wm_yr_wk",
-        "sell_price"
-      ]
+      "rows": 6841121
     }
   },
-  "sales_summary": {
+  "summary": {
     "n_series": 30490,
     "n_products": 3049,
     "stores": [
@@ -73,110 +36,26 @@
       "WI_2",
       "WI_3"
     ],
-    "departments": [
-      "FOODS_1",
-      "FOODS_2",
-      "FOODS_3",
-      "HOBBIES_1",
-      "HOBBIES_2",
-      "HOUSEHOLD_1",
-      "HOUSEHOLD_2"
-    ],
-    "foods3_rows_in_CA_1_2_3": 2469,
-    "foods3_products_in_CA_1_2_3": 823,
-    "max_daily_units": 763,
-    "share_of_zero_days": 0.68,
-    "first_day": "d_1",
-    "last_day": "d_1941",
-    "first_date": "2011-01-29",
-    "last_date": "2016-05-22"
+    "foods3_products_in_ca_1_2_3": 823,
+    "zero_share_all_days": 0.68,
+    "calendar_rows": 1969
   },
-  "checks": [
-    {
-      "check": "ID columns are the six expected ones",
-      "passed": true,
-      "detail": "found ['id', 'item_id', 'dept_id', 'cat_id', 'store_id', 'state_id']"
-    },
-    {
-      "check": "Day columns are exactly d_1 .. d_1941",
-      "passed": true,
-      "detail": "1941 day columns, numbers 1..1941"
-    },
-    {
-      "check": "30,490 rows (one per product-store series)",
-      "passed": true,
-      "detail": "found 30,490"
-    },
-    {
-      "check": "'id' is unique",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "check": "item_id + store_id is unique (our series key)",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "check": "No missing sales values",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "check": "All sales are non-negative whole numbers",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "check": "'d' is unique in the calendar",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "check": "'date' is unique in the calendar",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "check": "Calendar dates go up one day at a time, no gaps",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "check": "Every sales day column has a calendar row",
-      "passed": true,
-      "detail": "0 day columns missing from calendar"
-    },
-    {
-      "check": "d_1 is 2011-01-29",
-      "passed": true,
-      "detail": "calendar says 2011-01-29 (Saturday)"
-    },
-    {
-      "check": "d_1941 is 2016-05-22 (Sunday)",
-      "passed": true,
-      "detail": "calendar says 2016-05-22 (Sunday)"
-    },
-    {
-      "check": "d_1773 is 2015-12-06 (Sunday)",
-      "passed": true,
-      "detail": "calendar says 2015-12-06 (Sunday)"
-    },
-    {
-      "check": "d_1857 is 2016-02-28 (Sunday)",
-      "passed": true,
-      "detail": "calendar says 2016-02-28 (Sunday)"
-    },
-    {
-      "check": "Price columns are store_id, item_id, wm_yr_wk, sell_price",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "check": "store_id + item_id + week is unique (one price per product-store-week)",
-      "passed": true,
-      "detail": ""
-    }
-  ],
+  "checks": {
+    "sales: id columns as expected": true,
+    "sales: day columns are d_1 to d_1941": true,
+    "sales: 30,490 rows": true,
+    "sales: item_id + store_id is unique": true,
+    "sales: no missing values": true,
+    "sales: whole numbers >= 0": true,
+    "calendar: d is unique": true,
+    "calendar: one row per day, no gaps": true,
+    "calendar: covers every sales day": true,
+    "calendar: d_1 is Saturday 2011-01-29": true,
+    "calendar: d_1773 is Sunday 2015-12-06": true,
+    "calendar: d_1857 is Sunday 2016-02-28": true,
+    "calendar: d_1941 is Sunday 2016-05-22": true,
+    "prices: columns as expected": true,
+    "prices: store + item + week is unique": true
+  },
   "all_checks_passed": true
 }
