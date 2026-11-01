@@ -24,3 +24,40 @@ cohort:
   group_sizes: [17, 17, 16]   # low, mid, high zero share
   pilot_sizes: [4, 3, 3]
   seed: 42
+
+forecast:
+  origin_weekday: Sunday              # forecasts are made after Sunday's sales close
+  horizons: [1, 2, 3, 4, 5, 6, 7]     # Monday to Sunday
+  validation_origins: ["2015-12-06", "2016-02-21"]   # first and last, every 7 days
+  test_origins: ["2016-02-28", "2016-05-15"]
+  origins_file: configs/origins.csv
+  warmup_days: 56                     # observed days after the first sale before a series is used
+  excluded_target_dates: ["2015-12-25"]   # Christmas: stores closed, known in advance
+  clip_negative: true
+
+metrics:
+  primary: mae
+  secondary: [mase, mean_signed_error, rmse]
+  mase_period: 7
+  bootstrap_resamples: 10000          # resampling whole weeks
+  bootstrap_seed: 42
+  interval: 0.90
+
+models:
+  ets:
+    error: add
+    trend: null
+    seasonal: add
+    seasonal_periods: 7
+    fallback: weekday_mean_4w
+  lightgbm:
+    objective: regression_l1
+    learning_rate: 0.05
+    reg_lambda: 1.0
+    seed: 42
+    num_threads: 4
+    grid:
+      num_leaves: [15, 31]
+      min_child_samples: [50, 150]
+      n_estimators: [300, 600]
+    selection_tolerance: 0.01          # within 1% of the best validation MAE, take the faster one

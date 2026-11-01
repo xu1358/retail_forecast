@@ -1,0 +1,12 @@
+# Experiment log
+
+Every change to the study design after the original plan, with its reason.
+
+| Date | Change | Reason | Effect |
+|---|---|---|---|
+| 2026-10-20 | Cohort fallback gives spare places to other groups in turn rather than by random draw | Simpler and still deterministic | Not triggered: every group had enough eligible products |
+| 2026-10-30 | Research question narrowed to how the gain over seasonal naive changes with zero share | The course guide asks for one sharp question with a key figure decided in advance | No code change; the cohort is already stratified by zero share |
+| 2026-10-30 | Week-resampling intervals made part of the core analysis | The course guide requires an uncertainty summary | Bootstrap settings added to `core.yaml` |
+| 2026-10-30 | Inventory simulation dropped; quantile intervals only if time allows | Course deadlines | Smaller scope |
+| 2026-10-31 | Training-period exploration done as a script (`eda.py`) instead of a notebook | Figures regenerate with one command | None on results |
+| 2026-10-31 | Christmas 2015 not scored; validation also reported with it included | Known store closure (see `docs/protocol.md`) | Decided before any forecasts existed |
