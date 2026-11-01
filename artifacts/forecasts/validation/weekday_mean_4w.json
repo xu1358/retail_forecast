@@ -1,0 +1,55 @@
+{
+  "method": "weekday_mean_4w",
+  "split": "validation",
+  "started_utc": "2026-11-01T06:56:03+00:00",
+  "finished_utc": "2026-11-01T06:56:03+00:00",
+  "runtime_seconds_total": 0.147,
+  "runtime_seconds_per_origin": [
+    0.013,
+    0.013,
+    0.013,
+    0.012,
+    0.012,
+    0.012,
+    0.012,
+    0.012,
+    0.012,
+    0.012,
+    0.012,
+    0.012
+  ],
+  "origins": [
+    "2015-12-06",
+    "2015-12-13",
+    "2015-12-20",
+    "2015-12-27",
+    "2016-01-03",
+    "2016-01-10",
+    "2016-01-17",
+    "2016-01-24",
+    "2016-01-31",
+    "2016-02-07",
+    "2016-02-14",
+    "2016-02-21"
+  ],
+  "n_series": 150,
+  "n_forecasts": 12600,
+  "git_commit": "e90e1166ced0f068f17330dd2401695772e1c895",
+  "git_uncommitted_changes": true,
+  "config": "configs/core.yaml",
+  "config_sha256": "ec0c639554c27de8287b35e4e9cd7d69988b358a37c7b4789cbec037da9c159c",
+  "cohort_sha256": "85a3f7ca943c29c83a674ceda024a16dd7a1b415574bd5f48464aacf8f758816",
+  "python": "3.12.4",
+  "machine": "Windows-11-10.0.26200-SP0",
+  "packages": {
+    "pandas": "3.0.6",
+    "numpy": "2.5.4"
+  },
+  "checks": {
+    "12,600 forecasts (series x origins x horizons)": true,
+    "no duplicate forecast keys": true,
+    "target date = origin + horizon": true,
+    "no missing forecasts": true,
+    "no negative forecasts": true
+  }
+}
