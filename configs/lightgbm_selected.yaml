@@ -1,0 +1,9 @@
+setting:
+  num_leaves: 15
+  min_child_samples: 150
+  n_estimators: 300
+chosen_on: '2026-11-01'
+validation_mae: 1.198665
+best_validation_mae: 1.192062
+rule: lowest validation MAE; within 1% of the best, the smallest model (trees x leaves),
+  then the lower MAE

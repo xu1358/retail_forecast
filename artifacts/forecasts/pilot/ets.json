@@ -1,0 +1,40 @@
+{
+  "method": "ets",
+  "split": "validation",
+  "finished_utc": "2026-11-02T03:49:40+00:00",
+  "runtime_seconds_total": 5.298,
+  "runtime_seconds_per_origin": [
+    4.972,
+    0.327
+  ],
+  "origins": [
+    "2015-12-06",
+    "2015-12-13"
+  ],
+  "n_series": 30,
+  "n_forecasts": 420,
+  "git_commit": "ca716a2553815bc760dbdddc8fae53c88e7c7101",
+  "git_uncommitted_changes": true,
+  "config": "configs/core.yaml",
+  "config_sha256": "ec0c639554c27de8287b35e4e9cd7d69988b358a37c7b4789cbec037da9c159c",
+  "cohort_sha256": "85a3f7ca943c29c83a674ceda024a16dd7a1b415574bd5f48464aacf8f758816",
+  "python": "3.12.4",
+  "machine": "Windows-11-10.0.26200-SP0",
+  "packages": {
+    "pandas": "3.0.6",
+    "numpy": "2.5.4",
+    "statsmodels": "0.15.0",
+    "lightgbm": "4.7.0",
+    "joblib": "1.6.0"
+  },
+  "checks": {
+    "420 forecasts (series x origins x horizons)": true,
+    "no duplicate forecast keys": true,
+    "target date = origin + horizon": true,
+    "no missing forecasts": true,
+    "no negative forecasts": true
+  },
+  "ets_fits": 60,
+  "ets_fallbacks": 0,
+  "ets_warnings": 0
+}

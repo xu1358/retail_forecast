@@ -1,0 +1,9 @@
+setting,num_leaves,min_child_samples,n_estimators,validation_mae,fit_seconds,within_tolerance,model_size,selected
+lgb_leaves31_minleaf50_trees600,31,50,600,1.192062,446.838975,True,18600,False
+lgb_leaves31_minleaf50_trees300,31,50,300,1.192242,233.41347,True,9300,False
+lgb_leaves31_minleaf150_trees300,31,150,300,1.192366,231.625532,True,9300,False
+lgb_leaves31_minleaf150_trees600,31,150,600,1.192468,442.098582,True,18600,False
+lgb_leaves15_minleaf150_trees300,15,150,300,1.198665,202.019351,True,4500,True
+lgb_leaves15_minleaf50_trees300,15,50,300,1.198665,204.733769,True,4500,False
+lgb_leaves15_minleaf150_trees600,15,150,600,1.19869,393.332322,True,9000,False
+lgb_leaves15_minleaf50_trees600,15,50,600,1.19869,395.271477,True,9000,False

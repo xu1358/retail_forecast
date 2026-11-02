@@ -5,6 +5,7 @@ Reads artifacts/forecasts/<split>/*.parquet and writes reports/<split>_metrics.c
 reports/<split>_results.md and reports/figures/<split>_weekly_mae.png/.pdf.
 """
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -20,8 +21,10 @@ from retail_forecast.data import KEY, load_cohort_panel
 from retail_forecast.metrics import mase_scales, summarize, week_bootstrap, weekly_comparison
 
 BASELINE = "seasonal_naive"
+SIMPLE = ["seasonal_naive", "weekday_mean_4w"]
+MAIN = ["seasonal_naive", "weekday_mean_4w", "ets", "lightgbm"]
 NAMES = {"seasonal_naive": "Seasonal naive", "weekday_mean_4w": "Four-week weekday mean",
-         "ets": "ETS", "lightgbm": "LightGBM"}
+         "ets": "ETS", "lightgbm": "LightGBM", "lightgbm_no_calendar": "LightGBM without calendar"}
 STYLE = {"seasonal_naive": ("#8a8984", "o"), "weekday_mean_4w": ("#6250d6", "s"),
          "ets": ("#008300", "^"), "lightgbm": ("#e87ba4", "D")}
 GROUPS = ["low", "mid", "high"]
@@ -30,7 +33,8 @@ GROUPS = ["low", "mid", "high"]
 def load_scored(cfg, split):
     """All saved forecasts for the split, joined to actual sales after forecasting."""
     files = sorted((Path("artifacts/forecasts") / split).glob("*.parquet"))
-    ledger = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
+    ledger = pd.concat([pd.read_parquet(f)[["method"] + KEY + ["origin", "horizon", "target_date", "forecast"]]
+                        for f in files], ignore_index=True)
     panel = load_cohort_panel(cfg)
     actuals = panel.rename(columns={"date": "target_date", "units": "actual"})
     df = ledger.merge(actuals, on=KEY + ["target_date"], how="left")
@@ -41,6 +45,15 @@ def load_scored(cfg, split):
     return df
 
 
+def run_records(split, methods):
+    records = {}
+    for m in methods:
+        path = Path("artifacts/forecasts") / split / f"{m}.json"
+        if path.exists():
+            records[m] = json.loads(path.read_text(encoding="utf-8"))
+    return records
+
+
 def ledger_checks(df):
     keys = KEY + ["origin", "horizon"]
     key_sets = [set(map(tuple, g[keys].to_numpy())) for _, g in df.groupby("method")]
@@ -49,6 +62,17 @@ def ledger_checks(df):
         "every forecast has an actual value": not df["actual"].isna().any(),
         "every series has a MASE scale": not df["scale"].isna().any(),
     }
+
+
+def better_simple_baseline(split, overall):
+    """The simple baseline with lower validation MAE (read from validation when scoring test)."""
+    path = Path("reports/validation_metrics.csv")
+    if split == "test" and path.exists():
+        v = pd.read_csv(path)
+        v = v[(v["slice"] == "overall") & (v["christmas"] == "excluded") & v["method"].isin(SIMPLE)]
+        return v.loc[v["mae"].idxmin(), "method"]
+    simple = overall[overall["method"].isin(SIMPLE)]
+    return simple.loc[simple["mae"].idxmin(), "method"]
 
 
 def fmt_table(frame, cols, headers):
@@ -65,6 +89,8 @@ def plot_weekly(weekly, cfg, path):
         ax.plot(weekly.index, weekly[method], color=color, marker=marker, markersize=4,
                 linewidth=1.5, label=NAMES.get(method, method))
     for d in pd.to_datetime(cfg["forecast"]["excluded_target_dates"]):
+        if d < weekly.index.min() or d > weekly.index.max() + pd.Timedelta(days=7):
+            continue
         week = weekly.index[weekly.index <= d].max()
         ax.axvline(week, color="#c3c2b7", linewidth=1.2, zorder=0)
         ax.text(week, ax.get_ylim()[1], "Christmas week \n(Dec 25 not scored) ", va="top",
@@ -95,25 +121,35 @@ def main():
     checks = ledger_checks(df)
     scored = df[df["scored"]]
     methods = [x for x in NAMES if x in set(df["method"])]
+    records = run_records(args.split, methods)
 
     overall = summarize(scored, ["method"])
+    overall["runtime_s"] = overall["method"].map(lambda x: records.get(x, {}).get("runtime_seconds_total"))
     overall_all_days = summarize(df, ["method"])
     by_group = summarize(scored, ["method", "group"])
     by_horizon = summarize(scored, ["method", "horizon"])
     by_store = summarize(scored, ["method", "store_id"])
+    best_simple = better_simple_baseline(args.split, overall)
 
-    def boot(subset):
-        return week_bootstrap(subset, BASELINE, m["bootstrap_resamples"], m["bootstrap_seed"], m["interval"])
+    def boot(subset, baseline):
+        return week_bootstrap(subset, baseline, m["bootstrap_resamples"], m["bootstrap_seed"], m["interval"])
 
-    rel = [boot(scored).assign(slice="overall", value="all")]
-    rel += [boot(scored[scored["group"] == g]).assign(slice="group", value=g) for g in GROUPS]
-    rel += [boot(scored[scored["horizon"] == h]).assign(slice="horizon", value=str(h))
+    rel = [boot(scored, BASELINE).assign(slice="overall", value="all")]
+    rel += [boot(scored[scored["group"] == g], BASELINE).assign(slice="group", value=g) for g in GROUPS]
+    rel += [boot(scored[scored["horizon"] == h], BASELINE).assign(slice="horizon", value=str(h))
             for h in sorted(scored["horizon"].unique())]
     rel = pd.concat(rel, ignore_index=True)
+    rel_simple = pd.DataFrame()
+    if best_simple != BASELINE:
+        rel_simple = pd.concat(
+            [boot(scored, best_simple).assign(slice="overall", value="all")]
+            + [boot(scored[scored["group"] == g], best_simple).assign(slice="group", value=g)
+               for g in GROUPS], ignore_index=True)
+        rel_simple = rel_simple[~rel_simple["method"].isin(SIMPLE)]
     weeks, weekly = weekly_comparison(scored, BASELINE)
 
-    simple = overall[overall["method"].isin(["seasonal_naive", "weekday_mean_4w"])]
-    best_simple = simple.loc[simple["mae"].idxmin(), "method"]
+    main_present = [x for x in MAIN if x in methods]
+    candidate = overall[overall["method"].isin(main_present)].sort_values("mae").iloc[0]["method"]
 
     out = pd.concat([
         overall.assign(slice="overall", value="all", christmas="excluded"),
@@ -127,11 +163,12 @@ def main():
 
     fig_path = Path("reports/figures") / f"{args.split}_weekly_mae.png"
     fig_path.parent.mkdir(parents=True, exist_ok=True)
-    plot_weekly(weekly[methods], cfg, fig_path)
+    plot_weekly(weekly[main_present], cfg, fig_path)
 
     name = lambda r: NAMES.get(r["method"], r["method"])
     n_excl = int((~df["scored"]).sum() / df["method"].nunique())
     pct = f"{m['interval']:.0%}"
+    ets = records.get("ets", {})
     lines = [
         f"# {args.split.capitalize()} results",
         "",
@@ -142,11 +179,21 @@ def main():
         "## Overall",
         "",
         *fmt_table(overall, [name, lambda r: f"{r['mae']:.4f}", lambda r: f"{r['rmse']:.4f}",
-                             lambda r: f"{r['bias']:+.4f}", lambda r: f"{r['mase']:.4f}"],
-                   ["Method", "MAE", "RMSE", "Mean signed error", "MASE"]),
+                             lambda r: f"{r['bias']:+.4f}", lambda r: f"{r['mase']:.4f}",
+                             lambda r: "" if pd.isna(r["runtime_s"]) else f"{r['runtime_s']:.1f}"],
+                   ["Method", "MAE", "RMSE", "Mean signed error", "MASE", "Runtime (s)"]),
         "",
         f"MASE undefined (zero scale) for {int(overall['mase_undefined'].max())} series.",
-        f"Better simple baseline on this split: {NAMES[best_simple]}.",
+        f"Better simple baseline (validation): {NAMES[best_simple]}.",
+    ]
+    if ets:
+        lines.append(f"ETS fallbacks: {ets['ets_fallbacks']} of {ets['ets_fits']} series-origin fits "
+                     f"({ets['ets_fallbacks'] / ets['ets_fits']:.1%}); convergence and other "
+                     f"warnings: {ets['ets_warnings']}.")
+    if args.split == "validation":
+        lines.append(f"Deployment candidate (lowest validation MAE among the main methods): "
+                     f"{NAMES[candidate]}.")
+    lines += [
         "",
         "Sensitivity, Christmas Day included:",
         "",
@@ -162,6 +209,18 @@ def main():
                          lambda r: f"{r['low']:+.1f}% to {r['high']:+.1f}%"],
                    ["Slice", "Value", "Method", "Improvement", f"{pct} interval"]),
         "",
+    ]
+    if len(rel_simple):
+        lines += [
+            f"## Improvement over the {NAMES[best_simple].lower()} ({pct} interval)",
+            "",
+            *fmt_table(rel_simple, [lambda r: r["slice"], lambda r: r["value"], name,
+                                    lambda r: f"{r['improvement']:+.1f}%",
+                                    lambda r: f"{r['low']:+.1f}% to {r['high']:+.1f}%"],
+                       ["Slice", "Value", "Method", "Improvement", f"{pct} interval"]),
+            "",
+        ]
+    lines += [
         "## MAE by zero-share group",
         "",
         *fmt_table(by_group, [name, "group", lambda r: f"{r['mae']:.4f}", lambda r: f"{r['bias']:+.4f}",
@@ -199,14 +258,16 @@ def main():
     for k, ok in checks.items():
         print(f"{'PASS' if ok else 'FAIL'}  {k}")
     for _, r in overall.iterrows():
-        print(f"{NAMES.get(r['method'], r['method'])}: MAE {r['mae']:.4f}, bias {r['bias']:+.4f}, "
-              f"MASE {r['mase']:.4f}")
+        print(f"{name(r)}: MAE {r['mae']:.4f}, bias {r['bias']:+.4f}, MASE {r['mase']:.4f}")
     for _, r in rel[rel["slice"].isin(["overall", "group"])].iterrows():
-        print(f"{NAMES.get(r['method'], r['method'])} vs seasonal naive ({r['value']}): "
+        print(f"{name(r)} vs seasonal naive ({r['value']}): "
               f"{r['improvement']:+.1f}% [{r['low']:+.1f}%, {r['high']:+.1f}%]")
     for _, r in weeks.iterrows():
-        print(f"{NAMES.get(r['method'], r['method'])} beats seasonal naive in "
-              f"{r['weeks_better']} of {r['weeks']} weeks")
+        print(f"{name(r)} beats seasonal naive in {r['weeks_better']} of {r['weeks']} weeks")
+    if ets:
+        print(f"ETS fallbacks: {ets['ets_fallbacks']} of {ets['ets_fits']}")
+    if args.split == "validation":
+        print(f"Deployment candidate: {NAMES[candidate]}")
     print(f"Wrote {report}, reports/{args.split}_metrics.csv and {fig_path}")
     return 0 if all(checks.values()) else 1
 
