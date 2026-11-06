@@ -1,0 +1,60 @@
+{
+  "method": "ets",
+  "split": "test",
+  "finished_utc": "2026-11-06T03:31:37+00:00",
+  "runtime_seconds_total": 21.654,
+  "runtime_seconds_per_origin": [
+    5.637,
+    1.456,
+    1.426,
+    1.435,
+    1.435,
+    1.445,
+    1.42,
+    1.463,
+    1.487,
+    1.463,
+    1.485,
+    1.503
+  ],
+  "origins": [
+    "2016-02-28",
+    "2016-03-06",
+    "2016-03-13",
+    "2016-03-20",
+    "2016-03-27",
+    "2016-04-03",
+    "2016-04-10",
+    "2016-04-17",
+    "2016-04-24",
+    "2016-05-01",
+    "2016-05-08",
+    "2016-05-15"
+  ],
+  "n_series": 150,
+  "n_forecasts": 12600,
+  "git_commit": "9d075b63c73f10ccc7e783cfb478896f13be8502",
+  "git_uncommitted_changes": false,
+  "config": "configs/frozen.yaml",
+  "config_sha256": "e7b969176a7224b9624f0557270b9ebab013df46eaa550ae89864b3aff2f21b2",
+  "cohort_sha256": "85a3f7ca943c29c83a674ceda024a16dd7a1b415574bd5f48464aacf8f758816",
+  "python": "3.12.4",
+  "machine": "Windows-11-10.0.26200-SP0",
+  "packages": {
+    "pandas": "3.0.6",
+    "numpy": "2.5.4",
+    "statsmodels": "0.15.0",
+    "lightgbm": "4.7.0",
+    "joblib": "1.6.0"
+  },
+  "checks": {
+    "12,600 forecasts (series x origins x horizons)": true,
+    "no duplicate forecast keys": true,
+    "target date = origin + horizon": true,
+    "no missing forecasts": true,
+    "no negative forecasts": true
+  },
+  "ets_fits": 1800,
+  "ets_fallbacks": 0,
+  "ets_warnings": 0
+}
