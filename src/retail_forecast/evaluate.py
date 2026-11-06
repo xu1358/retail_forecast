@@ -24,7 +24,8 @@ BASELINE = "seasonal_naive"
 SIMPLE = ["seasonal_naive", "weekday_mean_4w"]
 MAIN = ["seasonal_naive", "weekday_mean_4w", "ets", "lightgbm"]
 NAMES = {"seasonal_naive": "Seasonal naive", "weekday_mean_4w": "Four-week weekday mean",
-         "ets": "ETS", "lightgbm": "LightGBM", "lightgbm_no_calendar": "LightGBM without calendar"}
+         "ets": "ETS", "lightgbm": "LightGBM", "lightgbm_no_calendar": "LightGBM without calendar",
+         "zero_reference": "Forecast zero (reference)"}
 STYLE = {"seasonal_naive": ("#8a8984", "o"), "weekday_mean_4w": ("#6250d6", "s"),
          "ets": ("#008300", "^"), "lightgbm": ("#e87ba4", "D")}
 GROUPS = ["low", "mid", "high"]
@@ -40,6 +41,10 @@ def load_scored(cfg, split):
     df = ledger.merge(actuals, on=KEY + ["target_date"], how="left")
     scales = mase_scales(panel, pd.Timestamp(cfg["splits"]["train_end"]), cfg["metrics"]["mase_period"])
     df = df.merge(scales, on=KEY, how="left")
+    # Reference only, not a method: always forecasting zero shows how much MAE can be
+    # gained just by predicting no sales, which matters for intermittent products.
+    zero = df[df["method"] == BASELINE].assign(method="zero_reference", forecast=0.0)
+    df = pd.concat([df, zero], ignore_index=True)
     excluded = pd.to_datetime(cfg["forecast"]["excluded_target_dates"])
     df["scored"] = ~df["target_date"].isin(excluded)
     return df

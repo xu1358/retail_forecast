@@ -4,11 +4,13 @@ lightgbm,12450,1.1987,2.2707,-0.3578,0.6672,0,202.019,overall,all,excluded
 lightgbm_no_calendar,12450,1.1986,2.2689,-0.3547,0.6672,0,196.218,overall,all,excluded
 seasonal_naive,12450,1.5826,2.9474,-0.0341,0.8991,0,0.144,overall,all,excluded
 weekday_mean_4w,12450,1.3441,2.4277,-0.0604,0.7792,0,0.147,overall,all,excluded
+zero_reference,12450,2.1382,4.4766,-2.1382,0.9492,0,,overall,all,excluded
 ets,12600,1.2875,2.3375,-0.0388,0.7484,0,,overall,all,included
 lightgbm,12600,1.2041,2.291,-0.3338,0.6661,0,,overall,all,included
 lightgbm_no_calendar,12600,1.2051,2.2909,-0.3298,0.6667,0,,overall,all,included
 seasonal_naive,12600,1.5894,2.9769,-0.0081,0.8991,0,,overall,all,included
 weekday_mean_4w,12600,1.3492,2.4401,-0.0387,0.7797,0,,overall,all,included
+zero_reference,12600,2.1128,4.4499,-2.1128,0.9379,0,,overall,all,included
 ets,3984,0.4964,0.9467,-0.0105,0.7532,0,,group,high,excluded
 ets,4233,2.1791,3.3529,-0.1547,0.7295,0,,group,low,excluded
 ets,4233,1.1165,1.8918,-0.0208,0.7601,0,,group,mid,excluded
@@ -24,6 +26,9 @@ seasonal_naive,4233,1.4129,2.5433,-0.0215,0.9554,0,,group,mid,excluded
 weekday_mean_4w,3984,0.5045,1.0759,-0.0654,0.7437,0,,group,high,excluded
 weekday_mean_4w,4233,2.2659,3.4536,-0.071,0.7711,0,,group,low,excluded
 weekday_mean_4w,4233,1.2126,2.0779,-0.0451,0.8208,0,,group,mid,excluded
+zero_reference,3984,0.4237,1.1741,-0.4237,0.5836,0,,group,high,excluded
+zero_reference,4233,4.4581,7.0452,-4.4581,1.3241,0,,group,low,excluded
+zero_reference,4233,1.4321,2.8301,-1.4321,0.9183,0,,group,mid,excluded
 ets,1800,1.1697,2.0214,0.0009,0.6812,0,,horizon,1,excluded
 ets,1800,1.1894,2.2485,-0.0981,0.6906,0,,horizon,2,excluded
 ets,1800,1.1875,2.1514,-0.1602,0.6856,0,,horizon,3,excluded
@@ -59,6 +64,13 @@ weekday_mean_4w,1800,1.416,2.7858,-0.029,0.7602,0,,horizon,4,excluded
 weekday_mean_4w,1650,1.1909,2.1396,-0.2179,0.675,0,,horizon,5,excluded
 weekday_mean_4w,1800,1.5599,2.6439,-0.1243,0.9436,0,,horizon,6,excluded
 weekday_mean_4w,1800,1.4569,2.5749,-0.0244,0.8699,0,,horizon,7,excluded
+zero_reference,1800,2.0433,4.2266,-2.0433,0.8679,0,,horizon,1,excluded
+zero_reference,1800,1.8906,3.993,-1.8906,0.8337,0,,horizon,2,excluded
+zero_reference,1800,1.9039,3.8879,-1.9039,0.8605,0,,horizon,3,excluded
+zero_reference,1800,2.0083,4.3597,-2.0083,0.8866,0,,horizon,4,excluded
+zero_reference,1650,1.9121,3.9304,-1.9121,0.8457,0,,horizon,5,excluded
+zero_reference,1800,2.6411,5.3113,-2.6411,1.2099,0,,horizon,6,excluded
+zero_reference,1800,2.5494,5.3206,-2.5494,1.1314,0,,horizon,7,excluded
 ets,4150,1.2821,2.3591,-0.0093,0.67,0,,store,CA_1,excluded
 ets,4150,1.0325,1.7653,-0.0404,0.9238,0,,store,CA_2,excluded
 ets,4150,1.5234,2.7012,-0.1394,0.6487,0,,store,CA_3,excluded
@@ -74,3 +86,6 @@ seasonal_naive,4150,1.8776,3.3861,-0.0569,0.7882,0,,store,CA_3,excluded
 weekday_mean_4w,4150,1.3364,2.4773,-0.0601,0.6983,0,,store,CA_1,excluded
 weekday_mean_4w,4150,1.094,1.8952,-0.0398,0.951,0,,store,CA_2,excluded
 weekday_mean_4w,4150,1.602,2.82,-0.0814,0.6885,0,,store,CA_3,excluded
+zero_reference,4150,2.0935,4.4252,-2.0935,0.8426,0,,store,CA_1,excluded
+zero_reference,4150,1.6193,3.2843,-1.6193,1.1064,0,,store,CA_2,excluded
+zero_reference,4150,2.7019,5.4545,-2.7019,0.8986,0,,store,CA_3,excluded

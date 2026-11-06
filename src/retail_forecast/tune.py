@@ -19,7 +19,7 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-from retail_forecast.backtest import SELECTED_FILE, load_context, save_run
+from retail_forecast.backtest import SELECTED_FILE, git_state, load_context, save_run
 from retail_forecast.config import load_config
 from retail_forecast.data import KEY, load_origins
 from retail_forecast.features import FEATURES
@@ -44,6 +44,7 @@ def main():
     args = parser.parse_args()
 
     cfg = load_config(args.config)
+    git = git_state()
     base = cfg["models"]["lightgbm"]
     grid = base["grid"]
     trees = sorted(grid["n_estimators"])
@@ -114,7 +115,7 @@ def main():
     chosen_fc = pd.read_parquet(grid_dir / f"{chosen['setting']}.parquet").assign(method="lightgbm")
     runtimes = [float(chosen["fit_seconds"]) / len(ctx["origins"])] * len(ctx["origins"])
     checks = save_run(chosen_fc, "lightgbm", "validation", Path("artifacts/forecasts/validation"),
-                      runtimes, ctx, args.config, {"lightgbm_setting": setting})
+                      runtimes, ctx, args.config, git, {"lightgbm_setting": setting})
 
     print(table[["setting", "validation_mae", "fit_seconds", "model_size", "within_tolerance", "selected"]]
           .to_string(index=False))

@@ -60,10 +60,24 @@ def load_context(cfg, split, pilot, need_features):
     return ctx
 
 
-def selected_setting():
+def selected_setting(cfg):
+    """The LightGBM setting chosen on validation (taken from the frozen config when present)."""
+    if "selected" in cfg["models"]["lightgbm"]:
+        return cfg["models"]["lightgbm"]["selected"]
     if not SELECTED_FILE.exists():
         raise SystemExit(f"{SELECTED_FILE} not found: run python -m retail_forecast.tune first.")
     return yaml.safe_load(SELECTED_FILE.read_text(encoding="utf-8"))["setting"]
+
+
+def check_frozen(cfg):
+    """The test run must use the frozen config, and nothing it depends on may have changed."""
+    if "frozen" not in cfg:
+        raise SystemExit("The test run must use the frozen config: --config configs/frozen.yaml")
+    changed = [f for f, h in cfg["frozen"]["checksums"].items() if file_sha256(f) != h]
+    if changed:
+        raise SystemExit(f"Changed since the freeze: {changed}. Stop and check before testing.")
+    if cfg["frozen"]["features"] != FEATURES:
+        raise SystemExit("The feature list in the code differs from the frozen feature list.")
 
 
 def forecast_origin(method, ctx, origin):
@@ -75,7 +89,7 @@ def forecast_origin(method, ctx, origin):
         return ets_forecast(ctx["wide"], origin, horizons, cfg["models"]["ets"],
                             cfg["models"]["ets"].get("n_jobs", -1))
     if method in ("lightgbm", "lightgbm_no_calendar"):
-        setting = selected_setting()
+        setting = selected_setting(cfg)
         feature_list = FEATURES if method == "lightgbm" else [
             f for f in FEATURES if f not in CALENDAR_FEATURES]
         n = setting["n_estimators"]
@@ -97,8 +111,9 @@ def coverage_checks(fc, n_series, n_origins, horizons):
     }
 
 
-def save_run(fc, method, split, out_dir, runtimes, ctx, config_path, extra=None):
-    """Save forecasts and a run record; return the coverage checks."""
+def save_run(fc, method, split, out_dir, runtimes, ctx, config_path, git, extra=None):
+    """Save forecasts and a run record; return the coverage checks. `git` is the
+    (commit, uncommitted changes) pair recorded before any output was written."""
     cfg = ctx["cfg"]
     if cfg["forecast"]["clip_negative"]:
         fc["forecast"] = fc["forecast"].clip(lower=0)
@@ -107,7 +122,7 @@ def save_run(fc, method, split, out_dir, runtimes, ctx, config_path, extra=None)
     checks = coverage_checks(fc, len(ctx["wide"]), len(ctx["origins"]), cfg["forecast"]["horizons"])
     out_dir.mkdir(parents=True, exist_ok=True)
     fc.to_parquet(out_dir / f"{method}.parquet", index=False)
-    commit, dirty = git_state()
+    commit, dirty = git
     record = {
         "method": method, "split": split,
         "finished_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -136,9 +151,16 @@ def main():
     args = parser.parse_args()
 
     cfg = load_config(args.config)
+    git = git_state()
+    out_dir = Path("artifacts/forecasts") / ("pilot" if args.pilot else args.split)
+    if args.split == "test":
+        check_frozen(cfg)
+        done = [m for m in args.methods if (out_dir / f"{m}.parquet").exists()]
+        if done:
+            raise SystemExit(f"Test forecasts already exist for {done}. The test block is run once; "
+                             "rerun only to fix a bug, and log it in docs/experiment_log.md first.")
     need_features = any(m.startswith("lightgbm") for m in args.methods)
     ctx = load_context(cfg, args.split, args.pilot, need_features)
-    out_dir = Path("artifacts/forecasts") / ("pilot" if args.pilot else args.split)
     all_ok = True
 
     for method in args.methods:
@@ -154,8 +176,8 @@ def main():
             extra = {"ets_fits": len(per_fit), "ets_fallbacks": int(per_fit["fallback"].sum()),
                      "ets_warnings": int(per_fit["n_warnings"].sum())}
         if method.startswith("lightgbm"):
-            extra = {"lightgbm_setting": selected_setting()}
-        checks = save_run(fc, method, args.split, out_dir, runtimes, ctx, args.config, extra)
+            extra = {"lightgbm_setting": selected_setting(cfg)}
+        checks = save_run(fc, method, args.split, out_dir, runtimes, ctx, args.config, git, extra)
 
         print(f"{method}: {len(fc):,} forecasts for {len(ctx['wide'])} series x "
               f"{len(ctx['origins'])} origins in {sum(runtimes):.1f}s")
