@@ -1,0 +1,136 @@
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  docs_dir: docs
+data:
+  dept_id: FOODS_3
+  stores:
+  - CA_1
+  - CA_2
+  - CA_3
+  first_date: '2011-01-29'
+  last_date: '2016-05-22'
+splits:
+  train_end: '2015-12-06'
+  validation_end: '2016-02-28'
+  test_end: '2016-05-22'
+cohort:
+  file: configs/cohort.csv
+  min_days_since_first_sale: 365
+  recent_window_days: 90
+  zero_share_window_days: 365
+  group_sizes:
+  - 17
+  - 17
+  - 16
+  pilot_sizes:
+  - 4
+  - 3
+  - 3
+  seed: 42
+forecast:
+  origin_weekday: Sunday
+  horizons:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  validation_origins:
+  - '2015-12-06'
+  - '2016-02-21'
+  test_origins:
+  - '2016-02-28'
+  - '2016-05-15'
+  origins_file: configs/origins.csv
+  warmup_days: 56
+  excluded_target_dates:
+  - '2015-12-25'
+  clip_negative: true
+metrics:
+  primary: mae
+  secondary:
+  - mase
+  - mean_signed_error
+  - rmse
+  mase_period: 7
+  bootstrap_resamples: 10000
+  bootstrap_seed: 42
+  interval: 0.9
+models:
+  ets:
+    error: add
+    trend: null
+    seasonal: add
+    seasonal_periods: 7
+    fallback: weekday_mean_4w
+  lightgbm:
+    objective: regression_l1
+    learning_rate: 0.05
+    reg_lambda: 1.0
+    seed: 42
+    num_threads: 4
+    grid:
+      num_leaves:
+      - 15
+      - 31
+      min_child_samples:
+      - 50
+      - 150
+      n_estimators:
+      - 300
+      - 600
+    selection_tolerance: 0.01
+    selected:
+      num_leaves: 15
+      min_child_samples: 150
+      n_estimators: 300
+frozen:
+  frozen_on: '2026-11-05'
+  git_commit: eabd9bd753549f78d1b4753e775437df84981ee9
+  features:
+  - item_id
+  - store_id
+  - horizon
+  - lag_0
+  - lag_1
+  - lag_6
+  - lag_13
+  - lag_27
+  - mean_7
+  - mean_28
+  - mean_56
+  - std_7
+  - std_28
+  - std_56
+  - zero_share_28
+  - zero_share_56
+  - target_lag_7
+  - target_lag_14
+  - target_lag_28
+  - weekday
+  - month
+  - weekend
+  - event_type
+  - snap_CA
+  - doy_sin
+  - doy_cos
+  ablation_drops:
+  - event_type
+  - snap_CA
+  selected_validation_mae: 1.198665
+  checksums:
+    configs/cohort.csv: 85a3f7ca943c29c83a674ceda024a16dd7a1b415574bd5f48464aacf8f758816
+    configs/origins.csv: befd21ba99abc87891dde479fad3a335e9b3c6807ab0f4fb854c231a5bfeed66
+    docs/data_manifest.json: a28046b9b5b838264efe31517cf3c98b4a18282729084c51b1f576f14057d783
+    data/processed/features.parquet: 2ba7be34136a4446ef50d565797bfc4d20fee01d028f9d3f419db3bb4dc6f39b
+    configs/lightgbm_selected.yaml: c453f9515b72415b8a514608a1941a724f87c1b8aba65ea9c0483686d532594a
+  packages:
+    pandas: 3.0.6
+    numpy: 2.5.4
+    pyarrow: 26.0.0
+    statsmodels: 0.15.0
+    lightgbm: 4.7.0
+    joblib: 1.6.0
