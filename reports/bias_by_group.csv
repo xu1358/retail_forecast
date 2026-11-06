@@ -1,0 +1,13 @@
+group,method,bias_pct,low,high
+low,seasonal_naive,-0.32,-3.57,2.69
+low,weekday_mean_4w,-0.87,-3.6,1.35
+low,ets,0.66,-3.4,4.68
+low,lightgbm,-9.46,-12.38,-6.99
+mid,seasonal_naive,-0.85,-6.3,4.63
+mid,weekday_mean_4w,-3.94,-8.19,0.28
+mid,ets,-4.11,-8.63,0.45
+mid,lightgbm,-23.19,-26.69,-19.69
+high,seasonal_naive,-2.95,-10.82,5.41
+high,weekday_mean_4w,-5.76,-11.55,0.93
+high,ets,-1.44,-8.33,6.29
+high,lightgbm,-41.67,-46.02,-36.75
