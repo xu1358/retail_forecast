@@ -1,0 +1,61 @@
+slice,method,block_weeks,gain,low,high
+all,weekday_mean_4w,1,16.2616,14.5664,17.8
+low,weekday_mean_4w,1,17.0138,14.5168,19.7015
+mid,weekday_mean_4w,1,16.7328,14.9152,18.5065
+high,weekday_mean_4w,1,12.7719,9.279,15.9845
+high minus low,weekday_mean_4w,1,-4.2419,-8.8186,-0.255
+all,ets,1,19.9203,18.8428,21.025
+low,ets,1,20.4937,18.3426,22.4814
+mid,ets,1,21.8091,20.291,23.2568
+high,ets,1,14.2504,11.0169,17.2282
+high minus low,ets,1,-6.2433,-10.9101,-1.6438
+all,lightgbm,1,24.4702,23.1976,25.6134
+low,lightgbm,1,24.8445,22.8938,26.8225
+mid,lightgbm,1,24.5049,22.9229,25.988
+high,lightgbm,1,23.1268,18.8153,27.392
+high minus low,lightgbm,1,-1.7177,-6.5955,3.0776
+all,zero_reference,1,-38.6981,-41.4157,-36.0427
+low,zero_reference,1,-68.0471,-72.1781,-64.0442
+mid,zero_reference,1,-12.2466,-15.9373,-8.4237
+high,zero_reference,1,9.2582,4.4338,14.1707
+high minus low,zero_reference,1,77.3054,70.7688,83.8505
+all,weekday_mean_4w,2,16.2616,14.134,17.9975
+low,weekday_mean_4w,2,17.0138,14.0722,20.052
+mid,weekday_mean_4w,2,16.7328,14.72,18.5165
+high,weekday_mean_4w,2,12.7719,9.6935,14.4957
+high minus low,weekday_mean_4w,2,-4.2419,-9.1709,-0.8075
+all,ets,2,19.9203,18.7753,21.0493
+low,ets,2,20.4937,18.67,22.6541
+mid,ets,2,21.8091,20.1521,23.3284
+high,ets,2,14.2504,11.7537,15.913
+high minus low,ets,2,-6.2433,-10.5035,-3.2216
+all,lightgbm,2,24.4702,23.2459,25.4328
+low,lightgbm,2,24.8445,22.7645,26.758
+mid,lightgbm,2,24.5049,22.9886,26.0862
+high,lightgbm,2,23.1268,20.1178,25.7365
+high minus low,lightgbm,2,-1.7177,-5.9016,1.9101
+all,zero_reference,2,-38.6981,-41.0794,-36.9946
+low,zero_reference,2,-68.0471,-72.4047,-63.3344
+mid,zero_reference,2,-12.2466,-16.8707,-9.2255
+high,zero_reference,2,9.2582,5.2953,12.0076
+high minus low,zero_reference,2,77.3054,69.3304,83.3367
+all,weekday_mean_4w,3,16.2616,14.2659,18.3793
+low,weekday_mean_4w,3,17.0138,14.1996,20.628
+mid,weekday_mean_4w,3,16.7328,14.4086,18.602
+high,weekday_mean_4w,3,12.7719,10.9464,14.6028
+high minus low,weekday_mean_4w,3,-4.2419,-8.6048,-0.7788
+all,ets,3,19.9203,19.007,20.8696
+low,ets,3,20.4937,19.0545,22.1049
+mid,ets,3,21.8091,19.8679,23.405
+high,ets,3,14.2504,12.0389,16.2301
+high minus low,ets,3,-6.2433,-9.7572,-3.1352
+all,lightgbm,3,24.4702,23.4345,25.6369
+low,lightgbm,3,24.8445,22.8428,26.982
+mid,lightgbm,3,24.5049,22.9868,26.0855
+high,lightgbm,3,23.1268,20.3629,25.8296
+high minus low,lightgbm,3,-1.7177,-5.8122,2.1027
+all,zero_reference,3,-38.6981,-40.9734,-36.3988
+low,zero_reference,3,-68.0471,-71.9935,-62.5524
+mid,zero_reference,3,-12.2466,-16.7742,-8.8557
+high,zero_reference,3,9.2582,5.1697,12.7548
+high minus low,zero_reference,3,77.3054,67.786,83.5366

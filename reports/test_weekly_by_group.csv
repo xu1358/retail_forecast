@@ -1,0 +1,17 @@
+group,method,weeks,weeks_better,weekly_gain_min,weekly_gain_median,weekly_gain_max
+all,weekday_mean_4w,12,12,7.8933,16.403,21.2892
+all,ets,12,12,16.6026,19.592,24.459
+all,lightgbm,12,12,19.5171,24.8949,27.135
+all,zero_reference,12,0,-48.1681,-38.7699,-30.1706
+low,weekday_mean_4w,12,12,6.3212,16.4523,29.7598
+low,ets,12,12,11.4323,20.5662,27.205
+low,lightgbm,12,12,19.4936,24.0236,33.0193
+low,zero_reference,12,0,-82.0457,-68.3068,-53.6245
+mid,weekday_mean_4w,12,12,8.8285,17.1373,22.6375
+mid,ets,12,12,16.2817,21.7973,27.0027
+mid,lightgbm,12,12,16.5295,24.6401,30.5551
+mid,zero_reference,12,1,-24.618,-12.2206,1.1494
+high,weekday_mean_4w,12,11,-4.0043,14.8732,22.0546
+high,ets,12,12,0.5901,16.5641,21.0077
+high,lightgbm,12,12,9.3019,23.4992,34.3226
+high,zero_reference,12,9,-7.8498,8.1664,27.193
